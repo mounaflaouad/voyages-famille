@@ -1,0 +1,8 @@
+const V='vf-v5',IMG='vf-img';
+const PRE=["alicante2025.html", "andalousie2025.html", "barcelone2022.html", "canaries2013.html", "carnet.html", "croisiere.html", "croisiere2026mai.html", "dubai.html", "enfants.html", "espagne2015.html", "ete2017.html", "ete2019.html", "ete2022.html", "ete2023.html", "ete2024.html", "ete2026.html", "film.html", "grancanaria2025.html", "index.html", "italie2014.html", "livre.html", "madrid2024.html", "milan2025.html", "paris2023.html", "passeport.html", "recit.html", "retro2026.html", "usa2017.html", "valence2025.html"].concat(['./','manifest.webmanifest','icon-192.png','icon-512.png']);
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(PRE)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==IMG).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
+  if(u.hostname.endsWith('googleusercontent.com')){e.respondWith(caches.open(IMG).then(async c=>{const hit=await c.match(r);if(hit)return hit;try{const res=await fetch(r);if(res.ok||res.type==='opaque'){c.put(r,res.clone());c.keys().then(ks=>{if(ks.length>200)c.delete(ks[0])})}return res}catch(x){return hit||Response.error()}}));return}
+  if(u.origin!==location.origin)return;
+  e.respondWith(fetch(r.url,{cache:'no-cache'}).then(res=>{if(res.ok){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp))}return res}).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match('index.html'))))});
