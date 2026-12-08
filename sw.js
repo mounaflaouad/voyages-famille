@@ -1,4 +1,4 @@
-const V='vf-v5',IMG='vf-img';
+const V='vf-v6',IMG='vf-img';
 const PRE=["alicante2025.html", "andalousie2025.html", "barcelone2022.html", "canaries2013.html", "carnet.html", "croisiere.html", "croisiere2026mai.html", "dubai.html", "enfants.html", "espagne2015.html", "ete2017.html", "ete2019.html", "ete2022.html", "ete2023.html", "ete2024.html", "ete2026.html", "film.html", "grancanaria2025.html", "index.html", "italie2014.html", "livre.html", "madrid2024.html", "milan2025.html", "paris2023.html", "passeport.html", "recit.html", "retro2026.html", "usa2017.html", "valence2025.html"].concat(['./','manifest.webmanifest','icon-192.png','icon-512.png']);
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(PRE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==IMG).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
