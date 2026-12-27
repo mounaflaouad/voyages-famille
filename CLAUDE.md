@@ -12,9 +12,9 @@ https://mounaflaouad.github.io/voyages-famille/
 - **Les sources sont dans le dossier partagé du projet**, pas ici :
   `/mnt/project-files/travel/public-site/source/` (scripts de build dans
   `source/build/`).
-- **Le mot de passe n'est stocké nulle part.** Demandez-le à l'utilisateur au
-  moment de publier, passez-le seulement via la variable `VF_PW`, et ne
-  l'écrivez jamais dans un fichier, un commit ou la mémoire du projet.
+- **Le mot de passe n'est stocké nulle part** et n'est plus nécessaire pour
+  publier (voir « Publier sans mot de passe »). Ne l'écrivez jamais dans un
+  fichier, un commit ou la mémoire du projet.
 - Le dépôt est **public** : rien de personnel ni de secret en clair ici
   (seuls ce fichier, `sw.js`, le manifeste et les icônes ne sont pas chiffrés).
 - Branche `main` : le site publié. Branche `donnees` : données partagées de la
@@ -44,19 +44,33 @@ https://mounaflaouad.github.io/voyages-famille/
 
 ```bash
 SRC=/mnt/project-files/travel/public-site/source
-# 1. pages.py lit ses JS dans /home/user/gen2/ (chemin codé en dur)
-mkdir -p /home/user/gen2 && cp $SRC/build/*.js /home/user/gen2/
-# 2. Régénérer les pages dérivées (à lancer depuis le dossier source)
-cd $SRC && python3 build/pages.py
-# 3. Chiffrer vers le clone du dépôt (vide d'abord le dossier de sortie)
 pip install cryptography  # si besoin
-VF_PW='<demander à l’utilisateur>' python3 $SRC/build/encrypt.py $SRC /home/user/voyages-famille
-# 4. Publier : commit sur main et push (historique écrasé, force-push sur main uniquement)
+bash $SRC/build/publier.sh /home/user/voyages-famille
+# puis : commit sur une branche, PR vers main, fusion (squash)
 ```
+
+`publier.sh` enchaîne `voyages.py` (voyages ajoutés automatiquement), `pages.py`
+(pages dérivées), l'incrément du cache `vf-vN` et `encrypt.py`.
 
 `encrypt.py` inline chaque `<script src="x.js">`, chiffre chaque page, recopie
 en clair `sw.js`, le manifeste, les icônes, `CLAUDE.md`, puis écrit
 `.nojekyll` et `README.md`.
+
+**Publier sans mot de passe.** `build/cle.json` contient une clé publique (elle ne
+sait que chiffrer) et la clé privée chiffrée par le mot de passe du site. Chaque
+page est chiffrée pour la clé publique ; le navigateur ouvre la clé privée avec
+le mot de passe, puis la page. Si `cle.json` manque, ou si le mot de passe
+change, l'utilisateur recrée un code avec la page d'activation
+(`../activation/index.html`), sans jamais donner le mot de passe à Claude.
+`VF_PW=…` reste possible (ancien format, clé dérivée du mot de passe).
+
+## Nouveaux voyages détectés dans Gmail
+
+Chaque semaine, une tâche planifiée suit `../MISE-A-JOUR-HEBDO.md`. Un voyage
+ajouté ainsi tient dans une seule fiche, `voyages/<key>.json` ; `voyages.py` en
+tire la page, la carte, la frise, le compte à rebours, le carnet, l'album, etc.
+Il réécrit les blocs entre `/*AUTO` et `/*FIN AUTO*/` : ne pas les modifier à la
+main. Les voyages plus anciens (hors fiches) restent édités directement.
 
 ## Mise à jour automatique des voyages passés
 
@@ -66,7 +80,7 @@ billet dans « Nos souvenirs », `visitedCities()` ajoute les villes du voyage �
 la carte et aux chiffres, `lightCountries()` colorie ses pays. Une page restée
 ouverte se recharge d'elle-même au retour.
 
-Pour un nouveau voyage, remplir `TRIPS`, `ROUTES`, `NEXT` et `PLACES`. Le pays
+Pour un nouveau voyage ajouté à la main (sans fiche), remplir `TRIPS`, `ROUTES`, `NEXT` et `PLACES`. Le pays
 (`c`) doit être écrit exactement comme le `data-c` de la carte d'`index.html`
 (noms français, ex. « Émirats arabes unis »). `CITY_ALIAS` évite les doublons
 quand une étape figure déjà dans `CITIES` sous un autre nom.
@@ -76,8 +90,9 @@ quand une étape figure déjà dans `CITIES` sous un autre nom.
 - **Garder `build/salt.bin`.** Changer le sel ou le mot de passe déconnecte
   les appareils qui ont mémorisé la clé et rend illisibles `partage.enc` /
   `cle.enc` (il faudrait les rechiffrer).
-- **Nouvelle page** : l'ajouter à la liste `PRE` de `sw.js` et incrémenter la
-  version du cache (`vf-vN`), sinon elle ne sera pas disponible hors ligne.
+- **Nouvelle page** : `voyages.py` tient à jour la liste `PRE` de `sw.js` et
+  `publier.sh` incrémente la version du cache.
+- **Pays** : drapeaux et continents viennent de la table `PAYS` de `data.js`.
 - **Nav** : elle vit dans `header.top` d'`index.html` ; `pages.py` ne doit pas
   en ajouter une deuxième. L'en-tête est une carte arrondie en haut de page,
   de la même largeur que les sections (la barre latérale a été refusée).
