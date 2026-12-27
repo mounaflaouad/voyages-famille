@@ -58,6 +58,19 @@ VF_PW='<demander à l’utilisateur>' python3 $SRC/build/encrypt.py $SRC /home/u
 en clair `sw.js`, le manifeste, les icônes, `CLAUDE.md`, puis écrit
 `.nojekyll` et `README.md`.
 
+## Mise à jour automatique des voyages passés
+
+Rien à publier quand un voyage se termine : tout se calcule dans le navigateur à
+partir de `end` (`TRIPS`, `data.js`). Le lendemain, `isPast()` fait passer le
+billet dans « Nos souvenirs », `visitedCities()` ajoute les villes du voyage à
+la carte et aux chiffres, `lightCountries()` colorie ses pays. Une page restée
+ouverte se recharge d'elle-même au retour.
+
+Pour un nouveau voyage, remplir `TRIPS`, `ROUTES`, `NEXT` et `PLACES`. Le pays
+(`c`) doit être écrit exactement comme le `data-c` de la carte d'`index.html`
+(noms français, ex. « Émirats arabes unis »). `CITY_ALIAS` évite les doublons
+quand une étape figure déjà dans `CITIES` sous un autre nom.
+
 ## Pièges connus
 
 - **Garder `build/salt.bin`.** Changer le sel ou le mot de passe déconnecte
