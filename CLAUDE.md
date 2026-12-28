@@ -72,6 +72,14 @@ tire la page, la carte, la frise, le compte à rebours, le carnet, l'album, etc.
 Il réécrit les blocs entre `/*AUTO` et `/*FIN AUTO*/` : ne pas les modifier à la
 main. Les voyages plus anciens (hors fiches) restent édités directement.
 
+## Voyages en cours
+
+`isCurrent()` (`data.js`) : de l'heure de départ (`NEXT[key].depart`, sinon
+`ROUTES[key].start`) à la fin du jour `end`, le billet passe dans « Voyages en
+cours » (`#enCours`, tout en haut de l'accueil, masqué sinon) avec l'étiquette
+« En cours » et la météo des jours restants. « Prochain départ » et « Les
+prochains voyages » ne montrent que les voyages pas encore commencés.
+
 ## Mise à jour automatique des voyages passés
 
 Rien à publier quand un voyage se termine : tout se calcule dans le navigateur à
