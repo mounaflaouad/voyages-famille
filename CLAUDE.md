@@ -75,9 +75,11 @@ main. Les voyages plus anciens (hors fiches) restent édités directement.
 ## Voyages en cours
 
 `isCurrent()` (`data.js`) : de l'heure de départ (`NEXT[key].depart`, sinon
-`ROUTES[key].start`) à la fin du jour `end`, le billet passe dans « Voyages en
+`ROUTES[key].start`) à la fin du jour `end`, le voyage passe dans « Voyages en
 cours » (`#enCours`, tout en haut de l'accueil, masqué sinon) avec l'étiquette
-« En cours » et la météo des jours restants. « Prochain départ » et « Les
+« En cours », le jour du voyage et la météo des jours restants. Un voyage seul dans
+sa rubrique (en cours ou à venir) prend toute la largeur, au format de « Prochain
+départ » (`bigPanel`) ; à plusieurs, ils sont en billets. « Prochain départ » et « Les
 prochains voyages » ne montrent que les voyages pas encore commencés.
 
 ## Mise à jour automatique des voyages passés
